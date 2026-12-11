@@ -1,0 +1,121 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Wingo Access</title>
+<style>
+:root{--bg:#0a0f1a;--card:#0f172a;--border:#1e2d4a;--pri:#00d4ff;--pri-dim:#0099cc;--danger:#ff3b5c;--ok:#00e676;--txt:#f1f5f9;--muted:#64748b}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px 16px;background-image:radial-gradient(circle at 50% 0%,rgba(0,212,255,0.06),transparent),radial-gradient(circle at 80% 100%,rgba(124,77,255,0.05),transparent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px 24px;width:100%;max-width:380px;box-shadow:0 25px 50px rgba(0,0,0,0.5);text-align:center;animation:pop 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes pop{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.icon{width:64px;height:64px;margin:0 auto 16px;background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(124,77,255,0.15));border:1px solid var(--pri);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:var(--pri)}
+h1{font-size:1.5rem;font-weight:800;margin-bottom:6px;letter-spacing:-0.5px}
+.sub{color:var(--muted);font-size:0.9rem;margin-bottom:28px;line-height:1.5}
+.input-wrap{position:relative;margin-bottom:20px}
+input#keyInput{width:100%;padding:16px 16px 16px 48px;font-size:1.1rem;letter-spacing:1.5px;text-align:center;background:#081020;border:2px solid var(--border);border-radius:12px;color:var(--txt);outline:none;transition:border 0.2s,box-shadow 0.2s;text-transform:uppercase}
+input#keyInput:focus{border-color:var(--pri);box-shadow:0 0 0 4px rgba(0,212,255,0.15)}
+input#keyInput::placeholder{color:#3a4a60;letter-spacing:1px}
+.input-wrap::before{content:"🔑";position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:1.1rem;opacity:0.6;pointer-events:none}
+.btn{width:100%;padding:16px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;transition:transform 0.1s,background 0.2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn:active{transform:scale(0.98)}.btn:disabled{opacity:0.6;cursor:not-allowed}
+.btn-pri{background:linear-gradient(135deg,var(--pri),var(--pri-dim));color:#001018}
+.hint{margin-top:20px;padding:14px;background:#081020;border:1px dashed var(--border);border-radius:10px;font-size:0.75rem;color:var(--muted);line-height:1.6;text-align:left}
+.hint b{color:var(--txt)}
+footer{margin-top:30px;font-size:0.65rem;color:#2a3a50;text-align:center}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">🔐</div>
+  <h1>Wingo Prediction</h1>
+  <p class="sub">Enter your access key to unlock the 30s Live Prediction page.</p>
+
+  <div class="input-wrap">
+    <input type="text" id="keyInput" placeholder="WNG-XXXX-XXXX" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="20">
+  </div>
+
+  <button class="btn btn-pri" id="submitBtn">
+    <span id="btnTxt">Unlock Access</span>
+    <span id="btnLoad" style="display:none">⏳</span>
+  </button>
+
+  <div class="hint">
+    <b>Note:</b> Keys are case-insensitive. Invalid or expired keys will show an error. Contact admin for a valid key.
+  </div>
+</div>
+<footer>Secured by Wingo Logic</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, query, where, getDocs, updateDoc, doc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ============ YOUR FIREBASE CONFIG ============
+const firebaseConfig = {
+  apiKey: "AIzaSyAKFVYf_7j--YBwDftfEGG0BjslqTG7JaQ",
+  authDomain: "jattxvip-d9311.firebaseapp.com",
+  projectId: "jattxvip-d9311",
+  storageBucket: "jattxvip-d9311.firebasestorage.app",
+  messagingSenderId: "226617580314",
+  appId: "1:226617580314:web:1e2c0d892a4a3d04576aa3"
+};
+const TARGET_URL = "https://wingo-logic.great-site.net/wingo-30s-live-prediction?i=3";
+const COL_NAME = "wingo_keys";
+// ==============================================
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const keyInp = document.getElementById("keyInput");
+const subBtn = document.getElementById("submitBtn");
+const btnTxt = document.getElementById("btnTxt");
+const btnLoad = document.getElementById("btnLoad");
+
+const shake = (el) => { el.style.animation="shake 0.4s"; setTimeout(()=>el.style.animation="",400); };
+const setLoading = (on) => { subBtn.disabled=on; btnTxt.style.display=on?"none":"inline"; btnLoad.style.display=on?"inline":"none"; };
+
+keyInp.addEventListener("keydown", e=>{ if(e.key==="Enter") subBtn.click(); });
+keyInp.focus();
+
+subBtn.onclick = async () => {
+  const raw = keyInp.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,"");
+  if(!raw){ shake(keyInp); return; }
+  setLoading(true);
+
+  try {
+    const q = query(collection(db, COL_NAME), where("key", "==", raw));
+    const snap = await getDocs(q);
+
+    if(snap.empty){ throw new Error("INVALID_KEY"); }
+
+    const d = snap.docs[0];
+    const k = d.data();
+    const now = Date.now();
+    const expMs = k.expiry?.toMillis ? k.expiry.toMillis() : (k.expiry?.seconds ? k.expiry.seconds*1000 : k.expiry);
+
+    if(expMs && expMs < now) throw new Error("EXPIRED");
+    if(k.maxUses > 0 && k.usedCount >= k.maxUses) throw new Error("LIMIT_OVER");
+
+    await updateDoc(doc(db, COL_NAME, d.id), { usedCount: increment(1) });
+
+    btnTxt.textContent = "✓ Verified";
+    btnLoad.style.display="none";
+    btnTxt.style.display="inline";
+    subBtn.style.background = "linear-gradient(135deg, #00e676, #00c853)";
+
+    setTimeout(() => { window.location.href = TARGET_URL; }, 600);
+
+  } catch(err) {
+    setLoading(false);
+    const msg = err.message==="EXPIRED"?"⏰ Key Expired":err.message==="LIMIT_OVER"?"🚫 Usage Limit Over":"❌ Invalid Key";
+    btnTxt.textContent = msg;
+    subBtn.style.background = "linear-gradient(135deg, #ff3b5c, #d62e4a)";
+    shake(keyInp);
+    keyInp.value = "";
+    setTimeout(() => { btnTxt.textContent="Unlock Access"; subBtn.style.background=""; }, 2500);
+  }
+};
+</script>
+<style>@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}</style>
+</body>
+</html>

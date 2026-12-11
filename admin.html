@@ -1,0 +1,189 @@
+<!-- admin.html -->
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Wingo Admin</title>
+<style>
+:root{--bg:#0c1222;--card:#111a2e;--border:#1e2d4a;--pri:#00d4ff;--pri-dim:#0099cc;--danger:#ff3b5c;--ok:#00e676;--txt:#e8eef4;--muted:#6b7c93}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 12px;background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(0,212,255,0.08),transparent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;width:100%;max-width:440px;box-shadow:0 20px 40px rgba(0,0,0,0.4)}
+h1{font-size:1.4rem;font-weight:800;text-align:center;margin-bottom:6px;background:linear-gradient(90deg,var(--pri),#7c4dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--muted);font-size:0.8rem;margin-bottom:20px}
+h2{font-size:1rem;font-weight:600;color:var(--muted);margin:18px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:6px;height:6px;background:var(--pri);border-radius:50%}
+.input-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+label{font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
+input,select{background:#081020;border:1px solid var(--border);color:var(--txt);border-radius:10px;padding:12px 14px;font-size:1rem;outline:none;transition:border 0.2s,box-shadow 0.2s}
+input:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(0,212,255,0.15)}
+input::placeholder{color:#4a5a70}
+.row{display:flex;gap:10px}.row > *{flex:1}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:0.95rem;font-weight:700;cursor:pointer;transition:transform 0.1s,opacity 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(0.98)}.btn:disabled{opacity:0.5;cursor:not-allowed}
+.btn-pri{background:linear-gradient(135deg,var(--pri),var(--pri-dim));color:#001018}
+.btn-sec{background:#1e2d4a;color:var(--pri);border:1px solid var(--pri)}
+.btn-danger{background:linear-gradient(135deg,var(--danger),#d62e4a);color:#fff}
+.key-list{max-height:360px;overflow-y:auto;margin-top:10px;padding-right:4px}
+.key-item{background:#081020;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;animation:slideIn 0.3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.key-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.key-val{font-family:'JetBrains Mono',monospace;font-size:0.95rem;font-weight:700;color:var(--pri);background:rgba(0,212,255,0.1);padding:4px 10px;border-radius:8px;letter-spacing:0.5px;word-break:break-all}
+.badge{font-size:0.65rem;font-weight:800;padding:3px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:0.3px}
+.badge-active{background:rgba(0,230,118,0.15);color:var(--ok);border:1px solid rgba(0,230,118,0.3)}
+.badge-exp{background:rgba(255,59,92,0.15);color:var(--danger);border:1px solid rgba(255,59,92,0.3)}
+.badge-used{background:rgba(255,193,7,0.15);color:#ffc107;border:1px solid rgba(255,193,7,0.3)}
+.key-meta{display:flex;flex-wrap:wrap;gap:12px;font-size:0.7rem;color:var(--muted)}
+.key-meta span{display:flex;align-items:center;gap:4px}
+.key-actions{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
+.btn-sm{padding:8px 12px;font-size:0.75rem;font-weight:600;border-radius:8px}
+.empty{text-align:center;color:var(--muted);padding:30px;font-size:0.85rem}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:1px solid var(--border);padding:12px 20px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,0.5);z-index:999;opacity:0;transition:all 0.3s ease;display:flex;align-items:center;gap:10px;font-size:0.85rem}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{border-color:var(--ok)}.toast.err{border-color:var(--danger)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.modal.show{opacity:1;pointer-events:auto}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;width:90%;max-width:360px;transform:scale(0.9);transition:transform 0.2s}
+.modal.show .modal-box{transform:scale(1)}
+.modal h3{margin-bottom:16px;font-size:1.1rem}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+footer{margin-top:30px;text-align:center;font-size:0.65rem;color:#3a4a60}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>WINGO ADMIN</h1>
+  <p class="sub">Key Management Panel • Firestore Sync</p>
+
+  <div id="authSection">
+    <h2>🔐 Admin Access</h2>
+    <div class="input-group"><label>Secret Passcode</label><input type="password" id="passInput" placeholder="Enter passcode to manage keys" autocomplete="off"></div>
+    <button class="btn btn-pri" id="authBtn">Unlock Panel</button>
+  </div>
+
+  <div id="mainPanel" style="display:none">
+    <h2>➕ Create New Key</h2>
+    <div class="input-group"><label>Custom Key (Optional)</label><input type="text" id="keyInput" placeholder="Leave empty for auto-generate (e.g. VIP-USER)" autocomplete="off" style="text-transform:uppercase"></div>
+    <div class="row">
+      <div class="input-group"><label>Expiry</label><select id="expirySelect"><option value="60">1 Hour</option><option value="360">6 Hours</option><option value="1440" selected>24 Hours</option><option value="10080">7 Days</option><option value="43200">30 Days</option><option value="0">Never Expires</option></select></div>
+      <div class="input-group"><label>Max Uses (0=∞)</label><input type="number" id="usesInput" value="1" min="0" max="9999"></div>
+    </div>
+    <button class="btn btn-pri" id="createBtn"><span>⚡</span> Generate Key</button>
+
+    <h2>📋 Active Keys</h2>
+    <div id="keyList" class="key-list"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"><span id="toastIcon">✓</span><span id="toastMsg"></span></div>
+
+<div id="delModal" class="modal"><div class="modal-box"><h3>🗑 Delete Key?</h3><p style="color:var(--muted);font-size:0.85rem;margin-bottom:8px">This action cannot be undone.</p><p id="delKeyName" class="key-val" style="margin-bottom:16px"></p><div class="modal-actions"><button class="btn btn-sec btn-sm" id="cancelDel">Cancel</button><button class="btn btn-danger btn-sm" id="confirmDel">Delete Forever</button></div></div></div>
+
+<footer>Wingo Logic • Secure Key System</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, onSnapshot, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ============ YOUR FIREBASE CONFIG ============
+const firebaseConfig = {
+  apiKey: "AIzaSyAKFVYf_7j--YBwDftfEGG0BjslqTG7JaQ",
+  authDomain: "jattxvip-d9311.firebaseapp.com",
+  projectId: "jattxvip-d9311",
+  storageBucket: "jattxvip-d9311.firebasestorage.app",
+  messagingSenderId: "226617580314",
+  appId: "1:226617580314:web:1e2c0d892a4a3d04576aa3"
+};
+const ADMIN_PASS = "WINGO@DMIN24"; // CHANGE IF NEEDED
+const COL_NAME = "wingo_keys";
+// ==============================================
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const keysCol = collection(db, COL_NAME);
+
+const $ = (id) => document.getElementById(id);
+const authSec = $("authSection"), mainPan = $("mainPanel"), passInp = $("passInput"), authBtn = $("authBtn");
+const keyInp = $("keyInput"), expSel = $("expirySelect"), usesInp = $("usesInput"), createBtn = $("createBtn");
+const keyList = $("keyList"), toast = $("toast"), toastIcon = $("toastIcon"), toastMsg = $("toastMsg");
+const delModal = $("delModal"), delKeyName = $("delKeyName"), cancelDel = $("cancelDel"), confirmDel = $("confirmDel");
+
+let pendingDelId = null, isAuthed = false;
+
+const showToast = (msg, ok=true) => { toastMsg.textContent=msg; toastIcon.textContent=ok?"✓":"✕"; toast.className="toast show "+(ok?"ok":"err"); setTimeout(()=>toast.classList.remove("show"), 3000); };
+const fmtTime = (ts) => { if(!ts) return "Never"; const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleString(); };
+const timeLeft = (ts) => { if(!ts) return "∞"; const exp = (ts.toDate?ts.toDate():new Date(ts)).getTime(); const diff = exp - Date.now(); if(diff<=0) return "Expired"; const d=Math.floor(diff/864e5), h=Math.floor((diff%864e5)/36e5), m=Math.floor((diff%36e5)/6e4); return (d?d+"d ":"")+(h?h+"h ":"")+m+"m"; };
+const genKey = () => { const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let k="WNG-"; for(let i=0;i<12;i++){k+=c[Math.floor(Math.random()*c.length)]; if(i%4===3&&i!==11)k+="-"} return k; };
+
+authBtn.onclick = () => { if(passInp.value === ADMIN_PASS){ isAuthed=true; authSec.style.display="none"; mainPan.style.display="block"; loadKeys(); showToast("Admin Access Granted"); } else { showToast("Invalid Passcode", false); passInp.value=""; } };
+passInp.addEventListener("keydown", e=>{ if(e.key==="Enter") authBtn.click(); });
+
+function loadKeys() {
+  onSnapshot(query(keysCol, orderBy("created", "desc")), (snap) => {
+    keyList.innerHTML = "";
+    if(snap.empty){ keyList.innerHTML = `<div class="empty">No keys created yet.<br>Generate your first key above.</div>`; return; }
+    snap.forEach(d => { const k=d.data(); k.id=d.id; renderKey(k); });
+  });
+}
+
+function renderKey(k) {
+  const now = Date.now();
+  const expMs = k.expiry?.toMillis ? k.expiry.toMillis() : (k.expiry?.seconds ? k.expiry.seconds*1000 : k.expiry);
+  const expired = expMs && expMs < now;
+  const usedUp = k.maxUses > 0 && k.usedCount >= k.maxUses;
+  let badgeClass="badge-active", badgeText="ACTIVE";
+  if(expired){ badgeClass="badge-exp"; badgeText="EXPIRED"; }
+  else if(usedUp){ badgeClass="badge-used"; badgeText="USED UP"; }
+
+  const div = document.createElement("div");
+  div.className = "key-item";
+  div.innerHTML = `
+    <div class="key-head">
+      <span class="key-val">${k.key}</span>
+      <span class="badge ${badgeClass}">${badgeText}</span>
+    </div>
+    <div class="key-meta">
+      <span>⏳ ${timeLeft(k.expiry)}</span>
+      <span>🔢 ${k.usedCount}/${k.maxUses===0?"∞":k.maxUses}</span>
+      <span>📅 ${fmtTime(k.created)}</span>
+    </div>
+    <div class="key-actions">
+      <button class="btn btn-sec btn-sm" onclick="copyKey('${k.key}')">📋 Copy</button>
+      <button class="btn btn-danger btn-sm" onclick="openDel('${k.id}', '${k.key}')">🗑 Delete</button>
+    </div>
+  `;
+  keyList.appendChild(div);
+}
+
+createBtn.onclick = async () => {
+  if(!isAuthed) return;
+  createBtn.disabled=true; createBtn.innerHTML=`<span>⏳</span> Creating...`;
+  let keyVal = keyInp.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,"");
+  if(!keyVal) keyVal = genKey();
+  if(keyVal.length < 4){ showToast("Key too short", false); createBtn.disabled=false; createBtn.innerHTML=`<span>⚡</span> Generate Key`; return; }
+
+  const dup = await getDocs(query(keysCol, where("key", "==", keyVal)));
+  if(!dup.empty){ showToast("Key already exists!", false); createBtn.disabled=false; createBtn.innerHTML=`<span>⚡</span> Generate Key`; return; }
+
+  const expMin = parseInt(expSel.value);
+  await addDoc(keysCol, {
+    key: keyVal,
+    created: serverTimestamp(),
+    expiry: expMin > 0 ? new Date(Date.now() + expMin*60000) : null,
+    maxUses: parseInt(usesInp.value) || 0,
+    usedCount: 0
+  });
+  keyInp.value=""; usesInp.value="1";
+  createBtn.disabled=false; createBtn.innerHTML=`<span>⚡</span> Generate Key`;
+  showToast(`Key Created: ${keyVal}`);
+};
+
+window.openDel = (id, key) => { pendingDelId=id; delKeyName.textContent=key; delModal.classList.add("show"); };
+cancelDel.onclick = () => { delModal.classList.remove("show"); pendingDelId=null; };
+confirmDel.onclick = async () => { if(!pendingDelId) return; await deleteDoc(doc(db, COL_NAME, pendingDelId)); delModal.classList.remove("show"); showToast("Key Deleted"); pendingDelId=null; };
+
+window.copyKey = (k) => { navigator.clipboard.writeText(k); showToast("Copied: " + k); };
+
+passInp.focus();
+</script>
+</body>
+</html>
